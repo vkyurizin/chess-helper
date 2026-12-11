@@ -331,8 +331,25 @@ jobs:
           done
           true
 
+      - name: Keep the APKs as a download even when no Release is made (Actions > the run > Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChessHelper-APKs
+          path: ChessHelper-*.apk
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Keep the native build log when something failed (Actions > the run > Artifacts)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: ${{ runner.temp }}/native.log
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Publish the APKs to Releases (easy download on your phone)
-        if: github.ref == 'refs/heads/main'      # branches only test-build; a release is made from main
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'      # a release is made from main or master
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
@@ -404,7 +421,7 @@ jobs:
           mv installer/*.exe ChessHelper-Setup.exe
 
       - name: Add the Windows files to the release
-        if: github.ref == 'refs/heads/main'      # branches only test-build; a release is made from main
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'      # a release is made from main or master
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
